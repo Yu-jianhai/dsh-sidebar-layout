@@ -1,6 +1,6 @@
 # 侧栏布局 · dsh-sidebar-layout
 
-[![version](https://img.shields.io/badge/version-0.1.8-blue)](https://github.com/Yu-jianhai/dsh-sidebar-layout/releases)
+[![version](https://img.shields.io/badge/version-0.1.9-blue)](https://github.com/Yu-jianhai/dsh-sidebar-layout/releases)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![platform](https://img.shields.io/badge/DSH-0.2.x-black)](https://github.com/Yu-jianhai)
 

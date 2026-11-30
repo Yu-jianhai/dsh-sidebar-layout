@@ -18,6 +18,8 @@ import path from 'node:path'
 const NOTHING = () => null
 
 class FakeEl {
+  static rectReads = 0
+
   constructor(tagName, attrs = {}, options = {}) {
     this.tagName = String(tagName).toUpperCase()
     this.attributes = { ...attrs }
@@ -70,6 +72,7 @@ class FakeEl {
     this.listeners.delete(type)
   }
   getBoundingClientRect() {
+    FakeEl.rectReads += 1
     return this.rect
   }
   cloneNode(deep = true) {
@@ -598,6 +601,17 @@ legacyEntry.parentElement = nav
 dsl.refresh()
 assert.equal(legacyEntry.style.order, '5', '换回包装结构后 order 应回到包装 div 上')
 // #endregion
+
+// 稳态 tick 不应读取布局（P1-P5 的性能契约）
+{
+  const steadyTick = timers[0]
+  assert.equal(typeof steadyTick, 'function', '找不到 setInterval 注册的 tick')
+  // 先消化前面用例积压的行变化（这一次允许 applyAll），再要求稳态零测量
+  steadyTick()
+  const before = FakeEl.rectReads
+  for (let i = 0; i < 5; i += 1) steadyTick()
+  assert.equal(FakeEl.rectReads - before, 0, '稳态 tick 不应调用 getBoundingClientRect')
+}
 
 // 卸载应还原 DOM
 assert.equal(typeof disposer, 'function', 'ctx.effect 应收到一个清理函数')
